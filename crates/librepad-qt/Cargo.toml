@@ -1,0 +1,18 @@
+[package]
+name = "librepad"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "librepad"
+path = "src/main.rs"
+
+[dependencies]
+cxx = "1.0.205"
+librepad-core = { path = "../librepad-core" }
+
+[build-dependencies]
+cxx-build = "1.0.205"

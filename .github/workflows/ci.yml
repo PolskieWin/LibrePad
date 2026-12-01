@@ -49,25 +49,30 @@ jobs:
           arch: "win64_msvc2022_64"
       - name: Run unit tests
         env:
-          QT_DIR: ${{ env.Qt6_DIR }}
+          QT_DIR: ${{ env.QT_ROOT_DIR }}
         run: cargo test --workspace
       - name: Build release binary
         env:
-          QT_DIR: ${{ env.Qt6_DIR }}
+          QT_DIR: ${{ env.QT_ROOT_DIR }}
         run: cargo build --release
       - name: Package and upload Windows x86_64 release asset
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          QT_DIR: ${{ env.Qt6_DIR }}
+          QT_DIR: ${{ env.QT_ROOT_DIR }}
         run: |
           New-Item -ItemType Directory -Force -Path dist/LibrePad | Out-Null
+          Copy-Item target/release/librepad.exe dist/librepad-windows-x86_64.exe
           Copy-Item target/release/librepad.exe dist/LibrePad/librepad.exe
-          & "$env:QT_DIR/bin/windeployqt.exe" --release --no-translations --no-opengl-sw dist/LibrePad/librepad.exe
+          $windeployqt = Join-Path $env:QT_DIR "bin/windeployqt.exe"
+          if (-not (Test-Path $windeployqt)) {
+            $windeployqt = "windeployqt.exe"
+          }
+          & $windeployqt --release --no-translations --no-opengl-sw dist/LibrePad/librepad.exe
           Compress-Archive -Path dist/LibrePad/* -DestinationPath librepad-windows-x86_64.zip -Force
           gh release view "$env:GITHUB_REF_NAME" 2>$null
           if ($LASTEXITCODE -ne 0) {
             gh release create "$env:GITHUB_REF_NAME" --title "LibrePad $env:GITHUB_REF_NAME" --notes "Automated release $env:GITHUB_REF_NAME"
           }
-          gh release upload "$env:GITHUB_REF_NAME" librepad-windows-x86_64.zip --clobber
+          gh release upload "$env:GITHUB_REF_NAME" dist/librepad-windows-x86_64.exe librepad-windows-x86_64.zip --clobber

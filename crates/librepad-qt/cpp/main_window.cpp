@@ -1039,7 +1039,7 @@ void MainWindow::showAboutDialog() {
         this,
         QStringLiteral("About LibrePad"),
         QStringLiteral(
-            "<b>LibrePad 0.1.0</b><br><br>"
+            "<b>LibrePad v1.00</b><br><br>"
             "Ultra-lightweight, zero-bloat plain-text &amp; Markdown editor built with "
             "Rust + Qt6 Widgets.<br><br>"
             "No telemetry. No cloud sync. No web engine."));

@@ -30,7 +30,7 @@ int32_t run_qt_app(rust::Slice<const rust::String> args) {
     QApplication app(argc, argvPtr);
     app.setApplicationName(QStringLiteral("LibrePad"));
     app.setOrganizationName(QStringLiteral("LibrePad"));
-    app.setApplicationVersion(QStringLiteral("0.1.0"));
+    app.setApplicationVersion(QStringLiteral("1.00"));
 
     const SessionData session = core_load_session();
 
